@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { Package, AddOn, Profile, Client, Project, Transaction, Lead, Notification, Card, ClientStatus, PaymentStatus, TransactionType, LeadStatus, ContactChannel, ClientType, BookingStatus, ViewType, PromoCode, REGIONS } from '../../../types';
 import Modal from '../../../shared/ui/Modal';
 import { CheckIcon, CameraIcon, WhatsappIcon, cleanPhoneNumber } from '../../../constants';
-import { usePackagesQuery, useAddOnsQuery, useProjectPackageIdsQuery } from '../../../hooks/queries';
+import { usePackagesQuery, useAddOnsQuery } from '../../../hooks/queries';
 import { createClient, deleteClient } from '../../../services/clients';
 import { createProject } from '../../../services/projects';
 import { createLead as createLeadRow, updateLead as updateLeadRow } from '../../../services/leads';
@@ -77,7 +77,6 @@ const PublicPackages: React.FC<PublicPackagesProps> = ({ userProfile: initialUse
     // besar setiap kali prop berubah identitas.
     const packagesQuery = usePackagesQuery();
     const addOnsQuery = useAddOnsQuery();
-    const { data: projectPackageIds } = useProjectPackageIdsQuery();
     const packages = packagesQuery.data ?? [];
     const addOns = addOnsQuery.data ?? [];
     const isLoading = packagesQuery.isLoading || addOnsQuery.isLoading;
@@ -232,20 +231,6 @@ const PublicPackages: React.FC<PublicPackagesProps> = ({ userProfile: initialUse
 
         return orderedGrouped;
     }, [visiblePackages]);
-
-    const mostPopularPackageId = useMemo(() => {
-        const ids = projectPackageIds ?? [];
-        if (ids.length === 0) return null;
-        const packageCounts = ids.reduce((acc, id) => {
-            acc[id] = (acc[id] || 0) + 1;
-            return acc;
-        }, {} as Record<string, number>);
-
-        if (Object.keys(packageCounts).length === 0) return null;
-
-        return Object.keys(packageCounts).sort((a, b) => packageCounts[b] - packageCounts[a])[0];
-    }, [projectPackageIds]);
-
 
     const categoryDescriptions: Record<string, string> = {
         'Pernikahan': "Layanan profesional untuk mendukung kelancaran hari bahagia Anda. Yuk konsultasikan kebutuhan Anda sekarang.",
@@ -1100,9 +1085,6 @@ const PublicPackages: React.FC<PublicPackagesProps> = ({ userProfile: initialUse
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                         {pkgs.map((pkg, index) => (
                                             <div key={pkg.id} className="relative bg-brand-surface rounded-3xl shadow-lg border border-brand-border flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl widget-animate" style={{ animationDelay: `${200 + index * 100}ms` }}>
-                                                {pkg.id === mostPopularPackageId && (
-                                                    <div className="absolute top-4 right-4 solid-orange text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md z-10">Paling Populer</div>
-                                                )}
                                                 {pkg.coverImage ? (
                                                     <div className="package-card-cover w-full h-48 sm:h-56 overflow-hidden bg-brand-bg">
                                                         <img
