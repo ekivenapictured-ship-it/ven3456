@@ -708,21 +708,6 @@ export async function listProjectsWithRelations(options: { limit?: number; offse
   return projects;
 }
 
-/**
- * Hanya id paket dari proyek terbaru, untuk lencana "Paling Populer" di halaman
- * publik. Jauh lebih ringan daripada memuat seluruh kolom + relasi proyek.
- */
-export async function listProjectPackageIds(limit = 5000): Promise<string[]> {
-  const { data, error } = await supabase
-    .from(PROJECTS)
-    .select('package_id')
-    .order('date', { ascending: false })
-    .range(0, limit - 1);
-
-  if (error) throw error;
-  return (data || []).map(row => row.package_id).filter((id: string | null) => Boolean(id));
-}
-
 // Utility function to validate project data before persistence
 export function validateProjectData(data: any): { isValid: boolean; errors: string[] } {
   const errors: string[] = [];

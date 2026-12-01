@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { listClients } from '../services/clients';
-import { listProjectsWithRelations, listProjectPackageIds } from '../services/projects';
+import { listProjectsWithRelations } from '../services/projects';
 import { listTransactions, listTransactionsByProjectIds } from '../services/transactions';
 import { listTeamMembers } from '../services/teamMembers';
 import { listLeads } from '../services/leads';
@@ -47,17 +47,6 @@ export const useProjectsQuery = (options: DomainQueryOptions = {}) => useQuery({
     queryKey: ['projects'],
     queryFn: () => listProjectsWithRelations({ limit: DEFAULT_LIMIT }),
     staleTime: REALTIME_STALE_TIME,
-    enabled: options.enabled !== false,
-});
-
-/**
- * Lencana "Paling Populer" di halaman publik hanya butuh id paket terbanyak,
- * jadi tidak perlu ikut memuat seluruh kolom dan relasi proyek.
- */
-export const useProjectPackageIdsQuery = (options: DomainQueryOptions = {}) => useQuery({
-    queryKey: ['projectPackageIds'],
-    queryFn: () => listProjectPackageIds(),
-    staleTime: 5 * 60 * 1000,
     enabled: options.enabled !== false,
 });
 
